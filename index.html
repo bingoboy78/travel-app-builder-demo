@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; connect-src 'self' https://api.open-meteo.com https://open.er-api.com">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="theme-color" content="#FFF8F0">
+  <meta name="robots" content="noindex">
+  <title>Trips</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/icon-512.png">
+  <link rel="stylesheet" href="vendor/rubik/rubik.css">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="css/app.css">
+  <script src="vendor/leaflet/leaflet.js" defer></script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <header id="top"><a id="back" class="round" href="#/" hidden>‹</a><h1 id="title"></h1></header>
+  <main id="screen"></main>
+  <nav id="tabs" hidden></nav>
+  <dialog id="dialog"></dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>
