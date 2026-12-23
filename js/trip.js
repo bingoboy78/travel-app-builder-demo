@@ -8,6 +8,8 @@ export const localTime = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const byId = (list) => new Map(list.map((x) => [x.id, x]));
 
 // Bidi isolation: "10:00–11:00" and prices keep their order inside Hebrew text
+// "From → to" that points the way the page reads; names keep their own direction
+export const fromTo = (t, { from, to }) => `\u2068${from}\u2069 ${t('fromTo')} \u2068${to}\u2069`;
 export const ltr = (text) => `\u2066${text}\u2069`;
 
 export function formats(locale) {

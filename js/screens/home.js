@@ -1,7 +1,7 @@
 import { visitProblem, minutes } from '../checks.js';
 import { html } from '../dom.js';
 import { weatherIcon } from '../live.js';
-import { ICONS, checklists, ltr, nowAndNext, targetOf } from '../trip.js';
+import { checklists, fromTo, ICONS, ltr, nowAndNext, targetOf } from '../trip.js';
 import { directions, dueFlight, problemNote, progressCard, taxiButton } from './parts.js';
 
 function countdown({ t, trip, now, phase }) {
@@ -70,7 +70,7 @@ export function homeScreen(ctx) {
     ${phase !== 'after' && count > 0 && html`<a class="card link-card warn" href="${link('more/check')}"><h3>${t('toCheck')}</h3><p>${t('toCheckHint', { n: count })}</p></a>`}
     ${flight && progressCard(ctx, 'preflight', `${t('preflight')}: ${flight.flight.title}`, [flight.list])}
     ${phase === 'before' && progressCard(ctx, 'pretrip', t('pretrip'), checklists(ctx, 'pretrip'))}
-    ${transfers.map((x) => html`<a class="card link-card" href="${link('more/transfers')}"><h3>${x.date === ctx.today ? t('today') : t('tomorrow')}: ${x.from} → ${x.to}</h3><p>${t('howToGet')}</p></a>`)}
+    ${transfers.map((x) => html`<a class="card link-card" href="${link('more/transfers')}"><h3>${x.date === ctx.today ? t('today') : t('tomorrow')}: ${fromTo(t, x)}</h3><p>${t('howToGet')}</p></a>`)}
     ${phase === 'before' && dayPreview(ctx, 0, t('firstDay'))}
     ${phase !== 'after' && weather(ctx)}
     <nav class="tiles">

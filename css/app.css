@@ -26,7 +26,7 @@ ol.bullets { list-style: decimal; }
 #tabs a span { font-size: 1.35rem; line-height: 1.3; }
 #tabs a[aria-current] { color: var(--main); font-weight: 600; }
 
-.card { display: grid; gap: .55rem; align-content: start; padding: 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
+.card { display: grid; grid-template-columns: minmax(0, 1fr); gap: .55rem; align-content: start; padding: 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
 .link-card, .trip-card { color: inherit; text-decoration: none; }
 .accent { border-inline-start: 4px solid var(--c); }
 .warn { background: #FFF6DC; border-color: #E5C25C; }
@@ -37,14 +37,15 @@ ol.bullets { list-style: decimal; }
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: .4rem .9rem; border: 1px solid var(--line); border-radius: .75rem; background: var(--surface); color: var(--text); font-size: .92rem; font-weight: 500; text-decoration: none; }
 .btn-main { background: var(--main); border-color: var(--main); color: #FFF; }
 .btn-bad { color: var(--bad); border-color: currentColor; }
-form:not(.row) { display: grid; gap: .8rem; }
+form:not(.row) { display: grid; grid-template-columns: minmax(0, 1fr); gap: .8rem; }
 .inline { padding: .3rem 0; border: 0; background: none; color: var(--main); text-decoration: underline; }
 .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .row { display: flex; gap: .5rem; align-items: end; }
 .row > * { flex: 1; min-width: 0; }
 .row > .btn { flex: none; }
-label { display: grid; gap: .25rem; font-size: .9rem; }
-input, select, textarea { width: 100%; min-height: 2.75rem; padding: .5rem .75rem; font-size: 1rem; background: var(--surface); border: 1px solid #BFB3A8; border-radius: .75rem; }
+.row > a.btn { flex: 1; }
+label { display: grid; grid-template-columns: minmax(0, 1fr); gap: .25rem; font-size: .9rem; }
+input, select, textarea { width: 100%; min-width: 0; min-height: 2.75rem; padding: .5rem .75rem; font-size: 1rem; background: var(--surface); border: 1px solid #BFB3A8; border-radius: .75rem; }
 .tag { padding: .1rem .5rem; border-radius: 1rem; background: var(--warm); font-size: .8rem; font-weight: 500; white-space: nowrap; }
 .badges { display: flex; gap: .4rem; }
 .badges span { padding: .1rem .55rem; border-radius: 1rem; background: var(--warm); font-size: .8rem; }
@@ -123,10 +124,27 @@ dd { margin-bottom: .5rem; }
 .visit { display: block; padding: .3rem 0; }
 
 dialog { width: min(32rem, 100% - 1.5rem); max-height: 88dvh; margin: auto; padding: 1.2rem; border: 0; border-radius: 1.2rem; overflow-y: auto; color: var(--text); background: var(--surface); }
-dialog[open] { display: grid; gap: .8rem; }
+dialog[open] { display: grid; grid-template-columns: minmax(0, 1fr); gap: .8rem; }
 dialog::backdrop { background: #0007; }
 .local { font-size: 1.1rem; color: var(--quiet); }
 .taxi { font-size: 2.2rem; line-height: 1.25; font-weight: 600; text-align: center; padding-block: .8rem; }
 #toast .inline { color: #FFD9B8; }
 .taxi-address { font-size: 1.3rem; text-align: center; }
+.steps { display: flex; gap: .4rem; margin-top: .3rem; }
+.steps a { flex: 1; padding-block: .8rem; }
+.steps a::before { content: ''; display: block; height: .4rem; border-radius: 1rem; background: var(--line); }
+.steps a[aria-current]::before { background: var(--main); }
+fieldset { min-width: 0; }
+legend { float: inline-start; width: 100%; font-weight: 600; font-size: 1.05rem; }
+.picks { display: flex; flex-wrap: wrap; gap: .5rem; }
+.pick { position: relative; font-size: .95rem; }
+.pick input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.pick span { display: flex; align-items: center; min-height: 2.75rem; padding: .4rem .95rem; border: 1px solid #BFB3A8; border-radius: 1.5rem; }
+.pick input:checked + span { background: var(--main); border-color: var(--main); color: #FFF; }
+.pick input:focus-visible + span { outline: 3px solid var(--main); outline-offset: 2px; }
+.tick { display: flex; align-items: center; gap: .7rem; min-height: 2.75rem; font-size: 1rem; }
+.tick input { width: 1.35rem; min-height: 0; height: 1.35rem; accent-color: var(--main); }
+.notes strong { flex: 1; min-width: 0; }
+.booked { display: grid; gap: .5rem; }
+.booked li, .place { display: grid; }
 #toast { display: flex; align-items: center; gap: 1rem; position: fixed; bottom: calc(var(--nav) + 1.2rem); inset-inline: 1rem; z-index: 1200; width: fit-content; max-width: 90%; margin-inline: auto; padding: .7rem 1.1rem; border-radius: .8rem; background: var(--text); color: #FFF; }

@@ -13,6 +13,8 @@ import { conversions, moreScreen, peopleOf } from './screens/more.js';
 import { placeDialog, taxiDialog } from './screens/parts.js';
 import { placeList, placesScreen } from './screens/places.js';
 import { tripsScreen } from './screens/trips.js';
+import { loadDrafts } from './request.js';
+import { createWizard } from './wizard.js';
 
 const $ = (id) => document.getElementById(id);
 const main = $('screen'), dialog = $('dialog');
@@ -27,11 +29,13 @@ const now = () => (fixedNow ? new Date(fixedNow) : new Date());
 let open = null; // { trip, state, ui }
 let ctx = null;
 
-const fallbackLocale = localStorage.getItem('locale') || navigator.language || 'en';
-const plainT = () => Object.assign(translator(fallbackLocale), { locale: fallbackLocale });
+// Language of the pages outside a trip. A trip brings its own.
+let appLocale = localStorage.getItem('locale') || navigator.language || 'en';
+let say = translator(appLocale);
 
 function setPage(locale, title) {
   Object.assign(document.documentElement, { lang: languageOf(locale), dir: directionOf(locale) });
+  say = translator(locale);
   document.title = title;
   $('title').textContent = title;
 }
@@ -65,13 +69,24 @@ function failed(message, t) {
 
 async function navigate() {
   dialog.close();
-  const { id } = route(), t = plainT();
-  $('tabs').hidden = $('back').hidden = !id;
+  const { id } = route(), t = translator(appLocale);
+  $('back').hidden = !id;
+  $('tabs').hidden = !id || id === 'new';
   try {
+    if (id === 'new') {
+      open = null;
+      setPage(appLocale, t('newTrip'));
+      $('back').setAttribute('aria-label', t('myTrips'));
+      const [, draftId, step] = location.hash.replace(/^#\/?/, '').split('/');
+      wizard.open(draftId, step);
+      scrollTo(0, 0);
+      return;
+    }
     if (!id) {
       open = null;
-      setPage(fallbackLocale, t('myTrips'));
-      main.innerHTML = html`${tripsScreen(await getJson('trips/index.json'), t)}`;
+      setPage(appLocale, t('myTrips'));
+      const trips = await getJson('trips/index.json');
+      if (!route().id) main.innerHTML = tripsScreen(trips, Object.values(loadDrafts()), t, appLocale);
       return;
     }
     if (open?.trip.id !== id) {
@@ -98,7 +113,7 @@ const busy = () => /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagN
 let undo = null;
 function toast(text, undoEdits = null) {
   undo = undoEdits;
-  $('toast').innerHTML = html`<span>${text}</span>${undo && html`<button class="inline" data-act="undo">${ctx.t('undo')}</button>`}`;
+  $('toast').innerHTML = html`<span>${text}</span>${undo && html`<button class="inline" data-act="undo">${say('undo')}</button>`}`;
   $('toast').hidden = false;
   clearTimeout(toast.timer);
   toast.timer = setTimeout(() => { $('toast').hidden = true; }, undo ? 8000 : 2500);
@@ -119,7 +134,7 @@ function changeRoute(edits, message) {
 }
 
 function show(content) {
-  dialog.innerHTML = html`${content}<button class="btn" data-act="close">${ctx.t('close')}</button>`;
+  dialog.innerHTML = html`${content}<button class="btn" data-act="close">${say('close')}</button>`;
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
 }
@@ -133,7 +148,12 @@ async function share(text) {
   }
 }
 
+const wizard = createWizard({
+  main, show, toast, t: () => say, locale: () => appLocale, today: () => localDate(now()), closeDialog: () => dialog.close(),
+});
+
 const ACTIONS = {
+  ...wizard.actions,
   retry: navigate,
   close: () => dialog.close(),
   place: ({ id }) => show(placeDialog(ctx, ctx.places.get(id))),
@@ -163,6 +183,7 @@ const ACTIONS = {
 };
 
 const FORMS = {
+  ...wizard.forms,
   stop: (data, { id }, form) => {
     const values = readForm(form);
     if (!values.title) return;
@@ -188,12 +209,14 @@ document.addEventListener('submit', (event) => {
   FORMS[event.target.dataset.form](new FormData(event.target), event.target.dataset, event.target);
 });
 document.addEventListener('change', ({ target }) => {
+  if ('locale' in target.dataset) { appLocale = target.value; localStorage.setItem('locale', appLocale); navigate(); }
   if (target.dataset.check) {
     change((s) => { s.checks[target.dataset.check] = target.checked; });
     document.querySelector(`[data-check="${CSS.escape(target.dataset.check)}"]`)?.focus();
   }
 });
 document.addEventListener('input', ({ target }) => {
+  wizard.input(target);
   if ('search' in target.dataset) { open.ui.query = target.value; $('place-list').innerHTML = html`${placeList(ctx)}`; }
   if (target.dataset.convert) {
     open.ui[target.dataset.convert] = target.dataset.convert === 'amount' ? Number(target.value) : target.value;

@@ -1,6 +1,6 @@
 import { html } from '../dom.js';
 import { convert } from '../live.js';
-import { ICONS, checklists, ltr, mapsUrl, progress, settle } from '../trip.js';
+import { checklists, fromTo, ICONS, ltr, mapsUrl, progress, settle } from '../trip.js';
 import { attention } from './home.js';
 import { backTitle, checkRows, problemText, progressBar, sourceList, taxiButton } from './parts.js';
 
@@ -44,7 +44,7 @@ function bookings(ctx) {
   const when = (dt) => html`${f.date(dt)}, ${ltr(dt.slice(11))}`;
   return html`${[...ctx.trip.bookings].sort((a, b) => a.start.localeCompare(b.start)).map((b) => html`<article class="card">
     <small>${ICONS[b.type]} ${t(`type_${b.type}`)}</small><h3><bdi>${b.title}</bdi></h3>
-    ${b.from && html`<p><bdi>${b.from}</bdi> → <bdi>${b.to}</bdi></p>`}
+    ${b.from && html`<p>${fromTo(t, b)}</p>`}
     <p>${when(b.start)}${b.end && html` – ${when(b.end)}`}</p>
     ${b.address && html`<p><bdi>${b.address}</bdi></p>`}
     <p class="badges"><span>${b.paid ? t('paid') : t('unpaid')}</span></p>
@@ -67,7 +67,7 @@ function preflight(ctx) {
 
 function transfers(ctx) {
   const { t, f } = ctx;
-  return html`${ctx.trip.transfers.map((x) => html`<section class="card"><small>${f.date(x.date)}</small><h3>${x.from} → ${x.to}</h3>
+  return html`${ctx.trip.transfers.map((x) => html`<section class="card"><small>${f.date(x.date)}</small><h3>${fromTo(t, x)}</h3>
     ${x.options.map((o) => html`<details class="option"${o.recommended && html` open`}>
       <summary>${o.mode}${o.recommended && html` <span class="tag">${t('recommended')}</span>`}</summary>
       <p>${[o.minutes && t('min', { n: o.minutes }), o.price].filter(Boolean).join(' · ') || t('priceUnknown')}</p>
